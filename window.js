@@ -1,5 +1,10 @@
 import Shell from 'gi://Shell';
 
+function getWindowClass(win) {
+  // Mutter 51 can leave the instance unset when it updates the class.
+  return win.get_wm_class_instance() ?? win.get_wm_class();
+}
+
 export default class Window {
   static appSystem = Shell.AppSystem.get_default();
 
@@ -10,8 +15,8 @@ export default class Window {
     Window.appSystem.get_running().map(app => windows.push(...app.get_windows()));
     const win = windows.find(win => {
       return (
-        (wmclass ? win.get_wm_class_instance().match(new RegExp(wmclass)) : false) ||
-        (title ? win.get_title().match(new RegExp(title)) : false)
+        (wmclass && getWindowClass(win)?.match(new RegExp(wmclass))) ||
+        (title && win.get_title()?.match(new RegExp(title)))
       )
     });
 
@@ -33,7 +38,7 @@ export default class Window {
       for (const win of app.get_windows()) {
         log(`[gnome-scratchpad] =========================`);
         log(`[gnome-scratchpad] title: "${win.get_title()}"`);
-        log(`[gnome-scratchpad] wmclass: "${win.get_wm_class_instance()}"`);
+        log(`[gnome-scratchpad] wmclass: "${getWindowClass(win)}"`);
       }
     }
   }
